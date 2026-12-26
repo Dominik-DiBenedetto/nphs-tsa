@@ -16,7 +16,8 @@ urlpatterns = [
     path("attendance/scan/", views.scan_attendance_record, name="scan_attendance"),
     path("attendance/delete/", views.delete_record, name="delete_record"),
     path("attendance/download_report/", views.download_attendance_report, name="download_attendance_report"),
-    path("attendance/confirm_scan", views.check_if_scan_processed, name="confirm_scan"),
+    path("attendance/tally_strikes/", views.tally_attendance_strikes, name="tally_attendance_strikes"),
+    path("attendance/confirm_scan/", views.check_if_scan_processed, name="confirm_scan"),
 
 
     

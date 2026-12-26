@@ -7,3 +7,5 @@ data.json
 build_embeddings.py
 staticfiles/
 *.pem
+*.pyc
+*.cpython-310.pyc

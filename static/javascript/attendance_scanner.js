@@ -82,7 +82,7 @@ async function verifyStoredScans() {
     if (!backupData || backupData === "[]") return
 
     try {
-        const response = await fetch("/members/attendance/confirm_scan", {
+        const response = await fetch("/members/attendance/confirm_scan/", {
             method: "POST",
             headers: {
                 'X-CSRFToken': getCookie('csrftoken')

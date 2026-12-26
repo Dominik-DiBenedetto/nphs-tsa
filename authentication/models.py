@@ -15,6 +15,7 @@ class Member(AbstractUser):
 class Strike(models.Model):
     reason = models.CharField(max_length=100)
     member = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="strikes")
+    category = models.CharField(max_length=15)
 
 class CustomUserUpdateForm(forms.ModelForm):
     class Meta:

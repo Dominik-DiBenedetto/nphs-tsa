@@ -247,3 +247,16 @@ function saveTextToFile(textToSave, filename) {
     // Revoke the object URL to free up resources
     URL.revokeObjectURL(url);
   }
+
+const TALLY_BUTTON = document.querySelector(".tally-attendance-strikes")
+TALLY_BUTTON.addEventListener('click', (e) => {
+    e.preventDefault();
+
+    fetch("/members/attendance/tally_strikes/", {
+            method: "POST",
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+        }).catch(err => console.error("Tally failed!"))
+} )

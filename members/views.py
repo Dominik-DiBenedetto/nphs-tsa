@@ -205,6 +205,43 @@ def delete_record(request):
 
 @user_passes_test(is_officer)
 @require_POST
+def tally_attendance_strikes(request):
+    records = AttendanceRecord.objects.order_by("date")
+    records_by_date = {
+        str(category): list(items)
+        for category, items in groupby(records, key=attrgetter("date"))
+    }
+
+    meeting_dates = records_by_date.keys()
+    records_by_user = {}
+    for record in AttendanceRecord.objects.all():
+        n_num = record.n_number
+        if len(n_num) != 7: continue
+
+        if not records_by_user.get(n_num): records_by_user[n_num] = []
+        records_by_user[n_num].append(str(record.date))
+
+    strikes_to_give = []
+    striked_users = set()
+    for n_num, meetings in records_by_user.items():
+        user = Member.objects.filter(username=n_num).first()
+        if user is None: continue
+
+        if len(meetings) < len(meeting_dates):
+            for meeting in meeting_dates:
+                if meeting in meetings: continue
+                if Strike.objects.filter(reason=f"Missed meeting {meeting}", member=user, category="ATTENDANCE").exists(): continue
+                user.strikesNum = user.strikesNum + 1
+                strikes_to_give.append(Strike(reason=f"Missed meeting {meeting}", member=user, category="ATTENDANCE"))
+        user.save()
+
+    with transaction.atomic():
+        Strike.objects.bulk_create(strikes_to_give)
+
+    return HttpResponse(200)
+
+@user_passes_test(is_officer)
+@require_POST
 def download_attendance_report(request):
     records = {}
     for record in AttendanceRecord.objects.all():
@@ -214,7 +251,7 @@ def download_attendance_report(request):
 
     file_content = ""
     for n_num, record_list in records.items():
-        file_content += f"{n_num} ({len(record_list)}) - {", ".join(record_list)}\n" 
+        file_content += f"{n_num} ({len(record_list)}) - {(', '.join(record_list))}\n" 
     response = HttpResponse(file_content, content_type='text/plain')
     response['Content-Disposition'] = 'attachment; filename="attendance_report.txt"'
     
